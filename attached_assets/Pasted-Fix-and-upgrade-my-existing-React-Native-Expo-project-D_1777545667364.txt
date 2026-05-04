@@ -1,0 +1,184 @@
+Fix and upgrade my existing React Native + Expo project "DevForge // Shadow Mode".
+
+Current issue:
+The app visually loads, but many interactive elements do not work properly. The suggested command chips at the bottom such as "enable kanban view" and "switch to neon green theme" are not clickable or not triggering state changes. The UI also feels too static and empty.
+
+Important:
+Do NOT rebuild the entire app from scratch.
+Inspect the existing codebase first.
+Fix broken interactions.
+Improve the current implementation while preserving the DevForge // Shadow Mode concept.
+
+Core goal:
+Make the app feel like an interactive NAIM-style iterative mobile product:
+- small but working features
+- visible progress
+- command-driven evolution
+- every UI action should have a clear result
+- no fake buttons
+- no dead controls
+
+Required fixes:
+
+1. Make all suggested command chips clickable
+Each chip must:
+- call the same command handler as the terminal input
+- apply the correct operations
+- add the command to command history
+- add system logs
+- update the UI immediately
+
+Example:
+Clicking "enable kanban view" must:
+- enable kanban module
+- switch Tasks screen to kanban view
+- add logs like:
+  [SYS] Module 'kanban' enabled
+  [SYS] Task view set to kanban
+- visually change the Tasks screen
+
+2. Fix terminal input
+The terminal should have:
+- working TextInput
+- send button
+- keyboard submit support
+- clear input after submit
+- visible command output
+- error/fallback message if command is not recognized
+
+3. Add better command feedback
+After every command, show:
+- user command
+- AI/operator response
+- parsed operation summary
+- new system logs
+
+Example:
+> switch to neon green theme
+[OPERATOR] Shadow theme applied.
+[SYS] Theme preset changed to neon_green
+[SYS] Theme mode set to dark
+
+4. Improve layout on mobile
+The current screen has too much empty space and controls are cramped at the bottom.
+Fix it by:
+- making Terminal content scrollable
+- placing suggested command chips in a horizontal ScrollView
+- keeping input accessible above bottom navigation
+- respecting safe area
+- avoiding elements being hidden behind the tab bar
+- improving spacing and touch targets
+
+5. Add real interactivity to every tab
+Dashboard:
+- Must update based on config
+- Minimal/compact commands should visibly change cards
+- “move bugs to top” should reorder widgets
+
+Tasks:
+- Must support list view and kanban view
+- “enable kanban view” must visibly switch to kanban columns
+
+Bugs:
+- “highlight critical bugs” must visibly highlight critical bugs
+- “show bug severity” must show severity badges
+
+System State:
+- Must display the live UI config
+- Must update immediately after commands
+- Add a “copy config” button if possible
+- Add a “reset config” button that actually works
+
+6. Add NAIM-style iteration layer
+Create or update MOBILE.md.
+Add an Iteration Log section with:
+- iteration number
+- feature/fix name
+- prompt used
+- result
+- weight estimate
+- notes
+
+Also add an in-app small “Lift Score” panel:
+- shows total working features
+- shows enabled modules
+- shows current “kg lifted” estimate
+- example: “Current lift: 45kg / Target: 3x bodyweight”
+This is symbolic, not a real sports feature. It connects the project to NAIM-style weighted iteration.
+
+7. Add these working commands at minimum:
+- enable kanban view
+- disable kanban view
+- switch to neon green theme
+- switch to neon purple theme
+- make dashboard minimal
+- make dashboard compact
+- highlight critical bugs
+- show bug severity
+- move bugs to top
+- enable sprint summary
+- show system state
+- reset config
+- undo last change
+- optimize workspace
+
+8. Implement “optimize workspace”
+When user runs:
+optimize workspace
+
+The app should apply multiple useful operations:
+- compact dashboard
+- enable kanban
+- enable sprint summary
+- show bug severity
+- highlight critical bugs
+- move bugs widget to top
+
+This is the “3x lift” demo command.
+
+9. Add command suggestions that actually work
+Display prompt chips:
+- optimize workspace
+- enable kanban view
+- highlight critical bugs
+- make dashboard compact
+- switch to neon green theme
+- show system state
+- undo last change
+
+All chips must be Pressable/Touchable and visually respond when tapped.
+
+10. Improve visual style without overdoing it
+Keep the hacker / Mr. Robot inspired style:
+- dark background
+- neon green accents
+- subtle purple option
+- monospace-like typography
+- terminal logs
+But avoid:
+- unreadable text
+- excessive glitch effects
+- tiny buttons
+- dead empty space
+
+11. Code quality requirements
+- Use TypeScript correctly
+- Keep state centralized
+- Avoid duplicated command logic
+- Suggested chips and terminal input must use the same command execution function
+- No placeholder buttons
+- No console-only behavior
+- No broken imports
+- App must run in Expo without errors
+
+12. Test before finishing
+Verify these flows manually:
+A) Tap “enable kanban view” chip → Tasks screen changes to kanban
+B) Tap “switch to neon green theme” → theme visibly changes
+C) Tap “highlight critical bugs” → Bugs screen highlights critical items
+D) Tap “optimize workspace” → multiple changes happen together
+E) Tap “undo last change” → previous config returns
+F) Open System State → config matches current app state
+
+Do not only explain what to do.
+Modify the existing project files and implement the fixes completely.

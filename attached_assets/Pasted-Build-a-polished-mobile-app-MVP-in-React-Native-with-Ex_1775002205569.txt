@@ -1,0 +1,246 @@
+Build a polished mobile app MVP in React Native with Expo called "DevForge // Shadow Mode".
+
+Core concept:
+This is NOT a generic chat app and NOT a generic task manager.
+It is a self-evolving developer project dashboard inspired by hacker / Mr. Robot aesthetics, where an embedded AI terminal modifies the app’s behavior, layout, visible modules, and theme in real time.
+
+Important product rule:
+The in-app AI must NOT behave like a normal conversational assistant.
+Its main job is to interpret user commands and apply structured UI/system changes to the app.
+It should feel like a system operator, not a chatbot.
+
+Design direction:
+- Dark, cinematic, hacker-inspired, but still clean and readable
+- Use a serious developer-tool look, not a childish “Matrix clone”
+- Base colors: near-black / dark gray background
+- Accent colors: neon green and subtle purple
+- Use monospace feeling where appropriate
+- Smooth but restrained animations
+- Strong contrast, excellent readability
+- Premium mobile UI, not a web page stuffed into mobile
+
+Tech stack:
+- React Native
+- Expo
+- TypeScript
+- Zustand for state management
+- AsyncStorage for persistence
+- Expo Router or React Navigation
+- Clean folder structure
+- Reusable components
+- Dummy local data only; no backend required for MVP
+- No unnecessary packages
+- Code must run cleanly in Expo
+
+Main product architecture:
+The app must be CONFIG-DRIVEN.
+Do NOT attempt runtime source-code generation or self-editing code.
+Instead, the app must maintain:
+1. project/task/bug data
+2. UI configuration state
+3. command history
+4. system log entries
+
+The embedded AI terminal changes the app by generating and applying structured operations to UI config.
+
+Create these screens:
+1. Terminal (main entry screen)
+2. Dashboard
+3. Projects
+4. Tasks
+5. Bugs
+6. System State
+
+Required behavior of each screen:
+
+1) Terminal screen:
+- Main hero screen
+- Looks like a modern command terminal with mobile-friendly UI
+- Input area for user commands
+- Command history list
+- AI response panel
+- System logs panel
+- Suggested prompt chips such as:
+  - Enable kanban view
+  - Switch to neon green theme
+  - Highlight critical bugs
+  - Make dashboard minimal
+  - Show system state
+  - Undo last change
+- When a command is submitted, show:
+  - user command
+  - parsed operations
+  - system log updates
+  - short AI/system response
+
+2) Dashboard screen:
+- Overview cards/widgets for:
+  - active projects
+  - open tasks
+  - critical bugs
+  - sprint summary
+  - roadmap progress
+- Dashboard layout must come from config
+- Widget ordering must be configurable
+- Allow minimal/compact mode through commands
+
+3) Projects screen:
+- Show a list of dummy developer projects
+- Each project has name, status, tags, progress
+- Stylish but minimal cards
+
+4) Tasks screen:
+- Support both list view and kanban view
+- Default is list view
+- Kanban view can be enabled by terminal command
+- Tasks should include title, status, project, priority, optional estimated hours
+
+5) Bugs screen:
+- Show bug list
+- Bugs include title, status, project, severity
+- Severity visibility can be toggled by terminal command
+- Critical bugs can be highlighted through config
+
+6) System State screen:
+- Show the current UI configuration in a readable JSON-like format
+- Must include theme, enabled modules, dashboard layout, widgets, task view mode, bug display settings
+- This screen is important for demo clarity
+
+State design:
+Create a clear TypeScript schema for:
+- Project
+- Task
+- Bug
+- UIConfig
+- Operation
+- CommandEntry
+- LogEntry
+
+UIConfig should include at least:
+- theme: mode + preset
+- modules: kanban, analytics, releaseNotes, sprintSummary
+- dashboard: layout, density, widgets[]
+- bugs: showSeverity, highlightCritical
+- tasks: viewMode, sortByPriority, showEstimatedHours
+
+Operations should include at least:
+- enable_module
+- disable_module
+- set_theme
+- set_theme_mode
+- set_dashboard_layout
+- set_density
+- reorder_widgets
+- set_task_view
+- toggle_bug_severity
+- highlight_critical_bugs
+- undo_last_change
+
+Command engine requirements:
+Do NOT rely on a real LLM API for MVP.
+Implement a robust rule-based / parser-based command engine first.
+The app should simulate an embedded AI operator by:
+- parsing natural-ish command text
+- generating structured operations
+- applying them to config
+- logging every change
+
+Support these commands at minimum:
+- enable kanban view
+- switch to neon green theme
+- switch to neon purple theme
+- make dashboard minimal
+- make dashboard compact
+- highlight critical bugs
+- show bug severity
+- move bugs to top
+- enable sprint summary
+- show system state
+- undo last change
+
+Behavior examples:
+- “enable kanban view”
+  -> enable kanban module
+  -> set task view to kanban
+- “switch to neon green theme”
+  -> theme mode dark
+  -> preset neon_green
+- “highlight critical bugs”
+  -> show severity true
+  -> highlight critical true
+- “make dashboard minimal”
+  -> reduce widget density
+  -> possibly simplify visible widgets
+- “move bugs to top”
+  -> reorder dashboard widgets so bug widget comes first
+
+Persistence requirements:
+- Persist UI config
+- Persist command history
+- Persist logs
+- Persist sample data
+- App should restore last state after refresh/restart
+
+UX requirements:
+- The app must feel alive when commands are applied
+- Add subtle animations/transitions when config changes
+- Show logs like:
+  [SYS] Module 'kanban' enabled
+  [SYS] Theme preset changed to 'neon_green'
+  [SYS] Critical bug highlighting activated
+- AI responses should be short and system-like, for example:
+  - “Kanban view activated.”
+  - “Shadow theme applied.”
+  - “Critical bug tracking enabled.”
+- Avoid long chatbot paragraphs
+
+Code quality requirements:
+- Clean TypeScript
+- Proper component separation
+- No giant monolithic file
+- No broken imports
+- No placeholder code left unfinished
+- No fake buttons that do nothing
+- Ensure the app is navigable and demo-ready
+- All major flows must work
+
+Folder structure:
+Create a clear production-style structure, such as:
+- app/ or src/
+- components/
+- screens/
+- store/
+- types/
+- utils/
+- constants/
+- data/
+
+Dummy data:
+Seed the app with realistic dummy developer data:
+- at least 3 projects
+- at least 8 tasks
+- at least 5 bugs
+- varied statuses and priorities
+
+Demo readiness:
+This project must be presentable as a course demo.
+The visual output should be impressive, but the key selling point must be:
+“The embedded AI terminal actively reconfigures the app in real time.”
+
+Also create:
+1. a concise README explaining the concept, stack, and supported commands
+2. a MOBILE.md file inspired by iterative NAIM-style logging, with:
+   - iteration number
+   - feature added
+   - prompt used
+   - result
+   - notes
+   - weight estimate
+Populate MOBILE.md with initial example iterations based on the features implemented in this MVP.
+
+Finally:
+- Generate the full working codebase
+- Make sure it runs in Expo
+- Do not stop at planning
+- Do not give only pseudo-code
+- Implement the app completely
