@@ -2,6 +2,7 @@ import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Project } from "../../types";
 import { useAppStore } from "../../store/useAppStore";
+import { getProgress } from "../../utils/github";
 import { isOpenBug } from "../../utils/suggestion";
 import { useTheme } from "../../utils/theme";
 import { GlowCard } from "../common/GlowCard";
@@ -15,6 +16,7 @@ interface ProjectCardProps {
 export const ProjectCard: React.FC<ProjectCardProps> = ({ project, compact = false }) => {
   const colors = useTheme();
   const { tasks, bugs } = useAppStore();
+  const progress = getProgress(project, tasks, bugs);
   const openTasks = tasks.filter((t) => t.projectId === project.id && t.status !== "done").length;
   const openBugs = bugs.filter((b) => b.projectId === project.id && isOpenBug(b)).length;
 
@@ -34,9 +36,9 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project, compact = fal
       <View style={styles.footer}>
         <View style={styles.progressContainer}>
           <View style={[styles.progressBar, { backgroundColor: colors.muted }]}>
-            <View style={[styles.progressFill, { width: `${project.progress}%`, backgroundColor: colors.primary }]} />
+            <View style={[styles.progressFill, { width: `${progress}%`, backgroundColor: colors.primary }]} />
           </View>
-          <Text style={[styles.progressText, { color: colors.mutedForeground }]}>{project.progress}%</Text>
+          <Text style={[styles.progressText, { color: colors.mutedForeground }]}>{progress}%</Text>
         </View>
         <View style={styles.stats}>
           <Text style={[styles.stat, { color: colors.accent }]}>T:{openTasks}</Text>

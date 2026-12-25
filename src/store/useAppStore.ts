@@ -39,7 +39,7 @@ export const useAppStore = create<AppState>()(
       name: "devforge-app-storage",
       version: 1,
       storage: createJSONStorage(() => AsyncStorage),
-      // Nothing in the app edits the sample data yet, so an old copy is replaced by the new seed.
+      // v0 could not edit its data, so replacing that copy with the new seed loses nothing.
       migrate: (persisted) => ({ ...(persisted as AppState), ...seed }),
     }
   )

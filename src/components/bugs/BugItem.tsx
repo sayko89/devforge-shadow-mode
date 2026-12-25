@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Bug } from "../../types";
 import { useTheme } from "../../utils/theme";
 import { GlowCard } from "../common/GlowCard";
@@ -12,7 +12,7 @@ interface BugItemProps {
 
 export const BugItem: React.FC<BugItemProps> = ({ bug }) => {
   const colors = useTheme();
-  const { uiConfig } = useConfigStore();
+  const { uiConfig, advanceItem } = useConfigStore();
 
   const isCritical = bug.severity === "critical";
   const shouldHighlight = uiConfig.bugs.highlightCritical && isCritical;
@@ -39,7 +39,14 @@ export const BugItem: React.FC<BugItemProps> = ({ bug }) => {
       </View>
       <View style={styles.footer}>
         <Text style={[styles.project, { color: colors.mutedForeground }]}>{bug.projectName}</Text>
-        <Text style={[styles.status, { color: colors.warning }]}>{bug.status}</Text>
+        <Pressable
+          onPress={() => advanceItem("bug", bug.id)}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel={`Change status of ${bug.title}, now ${bug.status.replace("_", " ")}`}
+        >
+          <Text style={[styles.status, { color: colors.warning }]}>{bug.status}</Text>
+        </Pressable>
       </View>
     </GlowCard>
   );

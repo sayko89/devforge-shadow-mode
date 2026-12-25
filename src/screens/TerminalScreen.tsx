@@ -21,6 +21,7 @@ import { ScanlineOverlay } from "../components/common/ScanlineOverlay";
 import { GlowCard } from "../components/common/GlowCard";
 import { CommandChip } from "../components/terminal/CommandChip";
 import { LiftScorePanel } from "../components/terminal/LiftScorePanel";
+import { fold } from "../utils/commandParser";
 import { getSuggestion } from "../utils/suggestion";
 import { UI_SPACING } from "../constants/theme";
 
@@ -31,6 +32,9 @@ const SUGGESTED_COMMANDS = [
   "switch to neon purple theme",
   "switch to neon green theme",
   "make dashboard compact",
+  "add task ...",
+  "add critical bug ...",
+  "import issues ...",
   "highlight critical bugs",
   "move bugs to top",
   "enable analytics",
@@ -47,6 +51,7 @@ export const TerminalScreen: React.FC = () => {
   const suggestion = getSuggestion(uiConfig, tasks, bugs);
 
   const [inputValue, setInputValue] = useState("");
+  const inputRef = useRef<TextInput>(null);
   const scrollRef = useRef<ScrollView>(null);
 
   const handleExecute = useCallback((cmd: string) => {
@@ -54,6 +59,16 @@ export const TerminalScreen: React.FC = () => {
     executeCommand(cmd.trim());
     setInputValue("");
   }, [executeCommand]);
+
+  // While typing, the chips narrow down to matching commands.
+  const typed = fold(inputValue);
+  const chips = SUGGESTED_COMMANDS.filter((cmd) => cmd.includes(typed));
+
+  const handleChip = (cmd: string) => {
+    if (!cmd.endsWith("...")) return handleExecute(cmd);
+    setInputValue(cmd.slice(0, -3)); // Needs a title or a repository: let the user finish it.
+    inputRef.current?.focus();
+  };
 
   return (
     <KeyboardAvoidingView
@@ -141,8 +156,8 @@ export const TerminalScreen: React.FC = () => {
             showsHorizontalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
           >
-            {SUGGESTED_COMMANDS.map((cmd) => (
-              <CommandChip key={cmd} label={cmd} onPress={handleExecute} />
+            {chips.map((cmd) => (
+              <CommandChip key={cmd} label={cmd} onPress={handleChip} />
             ))}
           </ScrollView>
         </View>
@@ -150,6 +165,7 @@ export const TerminalScreen: React.FC = () => {
         <GlowCard style={[styles.inputRow, { marginBottom: UI_SPACING.md }]}>
           <Text style={[styles.prompt, { color: colors.primary }]}>{">"}</Text>
           <TextInput
+            ref={inputRef}
             style={[styles.input, { color: colors.terminalText }]}
             value={inputValue}
             onChangeText={setInputValue}

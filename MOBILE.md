@@ -38,3 +38,9 @@
 - **Prompt Used**: Bu repoyu düzenle, hata varsa düzelt, eklenecek bir şey varsa ekle, README'sini diğer projelerimize benzet.
 - **Result**: `optimize workspace` no longer overwrites the factory defaults, so undo and reset work. The web build no longer opens to a blank page. Missing icons were added and the APK script was fixed. Dashboard widgets now follow the config. Added multi-step undo, Turkish and combined commands, suggestions, 38 tests and CI.
 - **Notes**: The in-app Lift Score now runs from 45kg to 135kg (3x), and `optimize workspace` reaches exactly 3x. No weight estimate was given for this iteration.
+
+## Iteration 6: Real Data & Live Demo
+- **Feature/Fix**: Task and bug commands, GitHub Issues import, command autocomplete, web demo
+- **Prompt Used**: Evet bunu yap, yeni özellikler de ekle.
+- **Result**: Tasks and bugs can be added, moved and deleted from the terminal or by tapping their status. `import issues owner/repo` loads open issues from a public repository. Undo covers both interface and data changes. Chips filter while typing. Tests went from 38 to 63.
+- **Notes**: The web version deploys to GitHub Pages from `main`. No weight estimate was given for this iteration.

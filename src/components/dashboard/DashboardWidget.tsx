@@ -5,6 +5,7 @@ import { DensityMode, Priority, Widget } from "../../types";
 import { useAppStore } from "../../store/useAppStore";
 import { useConfigStore } from "../../store/useConfigStore";
 import { useTheme } from "../../utils/theme";
+import { getProgress } from "../../utils/github";
 import { isOpenBug } from "../../utils/suggestion";
 import { UI_SPACING } from "../../constants/theme";
 import { GlowCard } from "../common/GlowCard";
@@ -15,6 +16,8 @@ interface DashboardWidgetProps {
   density: DensityMode;
 }
 
+/** Imports can bring dozens of items; the widget shows the first few and the full count. */
+const MAX_ROWS = 5;
 const PRIORITIES: Priority[] = ["critical", "high", "medium", "low"];
 
 const Bar: React.FC<{ value: number }> = ({ value }) => {
@@ -53,7 +56,7 @@ export const DashboardWidget: React.FC<DashboardWidgetProps> = ({ widget, densit
   const doneTasks = tasks.filter((t) => t.status === "done");
   const criticalBugs = bugs.filter((b) => b.severity === "critical" && isOpenBug(b));
   const roadmap = projects.length
-    ? Math.round(projects.reduce((sum, p) => sum + p.progress, 0) / projects.length)
+    ? Math.round(projects.reduce((sum, p) => sum + getProgress(p, tasks, bugs), 0) / projects.length)
     : 0;
 
   let summary: string;
@@ -84,7 +87,7 @@ export const DashboardWidget: React.FC<DashboardWidgetProps> = ({ widget, densit
     case "bugs":
       summary = String(criticalBugs.length);
       alert = highlightCritical && criticalBugs.length > 0;
-      body = criticalBugs.map((b) => (
+      body = criticalBugs.slice(0, MAX_ROWS).map((b) => (
         <Row
           key={b.id}
           label={b.title}
@@ -110,7 +113,7 @@ export const DashboardWidget: React.FC<DashboardWidgetProps> = ({ widget, densit
     case "roadmap":
       summary = `${roadmap}%`;
       body = detailed ? (
-        projects.map((p) => <Row key={p.id} label={p.name} value={`${p.progress}%`} />)
+        projects.map((p) => <Row key={p.id} label={p.name} value={`${getProgress(p, tasks, bugs)}%`} />)
       ) : (
         <Bar value={roadmap} />
       );
@@ -129,7 +132,7 @@ export const DashboardWidget: React.FC<DashboardWidgetProps> = ({ widget, densit
       break;
     case "releaseNotes":
       summary = String(doneTasks.length);
-      body = doneTasks.map((t) => <Row key={t.id} label={t.title} value={t.projectName} />);
+      body = doneTasks.slice(0, MAX_ROWS).map((t) => <Row key={t.id} label={t.title} value={t.projectName} />);
       break;
   }
 

@@ -1,5 +1,5 @@
 import React from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Task } from "../../types";
 import { useConfigStore } from "../../store/useConfigStore";
 import { useTheme } from "../../utils/theme";
@@ -12,6 +12,7 @@ interface TaskItemProps {
 
 export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
   const colors = useTheme();
+  const advanceItem = useConfigStore((s) => s.advanceItem);
   const showHours = useConfigStore((s) => s.uiConfig.tasks.showEstimatedHours);
 
   const getPriorityColor = (priority: string) => {
@@ -34,9 +35,15 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
           {task.projectName}
           {showHours && task.estimatedHours ? ` / ${task.estimatedHours}h` : ""}
         </Text>
-        <View style={[styles.statusBadge, { backgroundColor: colors.muted }]}>
+        <Pressable
+          onPress={() => advanceItem("task", task.id)}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel={`Change status of ${task.title}, now ${task.status.replace("_", " ")}`}
+          style={[styles.statusBadge, { backgroundColor: colors.muted }]}
+        >
           <Text style={[styles.statusText, { color: colors.primary }]}>{task.status.replace("_", " ")}</Text>
-        </View>
+        </Pressable>
       </View>
     </GlowCard>
   );

@@ -70,9 +70,13 @@ export const HELP_TEXT = [
   "show | hide bug severity",
   "sort tasks by priority",
   "enable | disable sprint summary, analytics, release notes",
+  "add [critical] task | bug <title> [@project]",
+  "start | review | finish | reopen | delete task <title>",
+  "investigate | resolve | reopen | delete bug <title>",
+  "import issues owner/repo",
   "show system state",
   "undo last change",
-  "reset config",
+  "reset config | reset data",
 ].join("\n");
 
 /** Order matters: the first matching rule wins for a clause. */

@@ -16,6 +16,8 @@ export interface Project {
   status: ProjectStatus;
   tags: string[];
   progress: number;
+  /** Set for projects created by "import issues". */
+  source?: "github";
   startDate: string;
   targetDate: string;
 }

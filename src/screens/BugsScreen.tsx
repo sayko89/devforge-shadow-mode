@@ -21,7 +21,7 @@ export const BugsScreen: React.FC = () => {
       <View style={[styles.header, { paddingTop: insets.top + UI_SPACING.lg }]}>
         <Text style={[styles.title, { color: colors.destructive }]}>BUG TRACKER</Text>
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-          SORTED BY SEVERITY
+          SORTED BY SEVERITY / TAP A STATUS TO MOVE IT
         </Text>
       </View>
       <View style={styles.content}>
