@@ -4,14 +4,19 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppStore } from "../store/useAppStore";
 import { useConfigStore } from "../store/useConfigStore";
 import { useTheme } from "../utils/theme";
+import { TaskStatus } from "../types";
 import { TaskItem } from "../components/tasks/TaskItem";
-import { UI_SPACING } from "../constants/theme";
+import { PRIORITY_ORDER, UI_SPACING } from "../constants/theme";
 
 export const TasksScreen: React.FC = () => {
   const colors = useTheme();
   const insets = useSafeAreaInsets();
-  const { tasks } = useAppStore();
+  const { tasks: allTasks } = useAppStore();
   const { uiConfig } = useConfigStore();
+
+  const tasks = uiConfig.tasks.sortByPriority
+    ? [...allTasks].sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority])
+    : allTasks;
 
   const isKanban = uiConfig.tasks.viewMode === "kanban";
 
@@ -25,14 +30,14 @@ export const TasksScreen: React.FC = () => {
   );
 
   const renderKanban = () => {
-    const columns = ["todo", "in_progress", "review", "done"];
+    const columns: TaskStatus[] = ["todo", "in_progress", "review", "done"];
     return (
       <ScrollView horizontal showsHorizontalScrollIndicator={false}>
         {columns.map((col) => (
           <View key={col} style={styles.kanbanColumn}>
             <View style={[styles.columnHeader, { borderBottomColor: colors.primary }]}>
               <Text style={[styles.columnTitle, { color: colors.primary }]}>
-                {col.toUpperCase().replace("_", " ")}
+                {col.toUpperCase().replace("_", " ")} ({tasks.filter((t) => t.status === col).length})
               </Text>
             </View>
             <ScrollView style={styles.columnScroll}>
@@ -51,7 +56,7 @@ export const TasksScreen: React.FC = () => {
       <View style={[styles.header, { paddingTop: insets.top + UI_SPACING.lg }]}>
         <Text style={[styles.title, { color: colors.primary }]}>SPRINT BACKLOG</Text>
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-          {isKanban ? "BOARD VIEW" : "LIST VIEW"} ACTIVE
+          {isKanban ? "BOARD VIEW" : "LIST VIEW"} ACTIVE{uiConfig.tasks.sortByPriority ? " / BY PRIORITY" : ""}
         </Text>
       </View>
       <View style={styles.content}>
@@ -70,9 +75,8 @@ const styles = StyleSheet.create({
     marginBottom: UI_SPACING.md,
   },
   title: {
-    fontFamily: "SpaceMono",
+    fontFamily: "SpaceMonoBold",
     fontSize: 24,
-    fontWeight: "bold",
     letterSpacing: 2,
   },
   subtitle: {
@@ -95,9 +99,8 @@ const styles = StyleSheet.create({
     marginBottom: UI_SPACING.md,
   },
   columnTitle: {
-    fontFamily: "SpaceMono",
+    fontFamily: "SpaceMonoBold",
     fontSize: 12,
-    fontWeight: "bold",
     letterSpacing: 1,
   },
   columnScroll: {

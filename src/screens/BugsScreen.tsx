@@ -2,32 +2,26 @@ import React, { useMemo } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAppStore } from "../store/useAppStore";
-import { useConfigStore } from "../store/useConfigStore";
 import { useTheme } from "../utils/theme";
 import { BugItem } from "../components/bugs/BugItem";
-import { UI_SPACING } from "../constants/theme";
+import { PRIORITY_ORDER, UI_SPACING } from "../constants/theme";
 
 export const BugsScreen: React.FC = () => {
   const colors = useTheme();
   const insets = useSafeAreaInsets();
   const { bugs } = useAppStore();
-  const { uiConfig } = useConfigStore();
 
-  const sortedBugs = useMemo(() => {
-    // If we have a command to "move bugs to top", we'd handle it here if it was in the config.
-    // For now we just show them based on severity.
-    return [...bugs].sort((a, b) => {
-      const order = { critical: 0, high: 1, medium: 2, low: 3 };
-      return order[a.severity] - order[b.severity];
-    });
-  }, [bugs]);
+  const sortedBugs = useMemo(
+    () => [...bugs].sort((a, b) => PRIORITY_ORDER[a.severity] - PRIORITY_ORDER[b.severity]),
+    [bugs]
+  );
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
       <View style={[styles.header, { paddingTop: insets.top + UI_SPACING.lg }]}>
-        <Text style={[styles.title, { color: colors.destructive }]}>TERMINAL ERRORS</Text>
+        <Text style={[styles.title, { color: colors.destructive }]}>BUG TRACKER</Text>
         <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-          CRITICAL VULNERABILITIES & BUGS
+          SORTED BY SEVERITY / TAP A STATUS TO MOVE IT
         </Text>
       </View>
       <View style={styles.content}>
@@ -51,9 +45,8 @@ const styles = StyleSheet.create({
     marginBottom: UI_SPACING.md,
   },
   title: {
-    fontFamily: "SpaceMono",
+    fontFamily: "SpaceMonoBold",
     fontSize: 24,
-    fontWeight: "bold",
     letterSpacing: 2,
   },
   subtitle: {

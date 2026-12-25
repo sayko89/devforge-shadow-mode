@@ -4,7 +4,7 @@ export type BugStatus = "open" | "investigating" | "resolved" | "closed";
 export type Priority = "critical" | "high" | "medium" | "low";
 export type Severity = "critical" | "high" | "medium" | "low";
 export type TaskViewMode = "list" | "kanban";
-export type DashboardLayout = "grid" | "list" | "compact";
+export type DashboardLayout = "grid" | "list";
 export type ThemeMode = "dark";
 export type ThemePreset = "neon_green" | "neon_purple" | "default";
 export type DensityMode = "normal" | "compact" | "minimal";
@@ -16,10 +16,10 @@ export interface Project {
   status: ProjectStatus;
   tags: string[];
   progress: number;
+  /** Set for projects created by "import issues". */
+  source?: "github";
   startDate: string;
   targetDate: string;
-  taskCount: number;
-  bugCount: number;
 }
 
 export interface Task {
@@ -47,25 +47,31 @@ export interface Bug {
   updatedAt: string;
 }
 
+export type WidgetType =
+  | "projects"
+  | "tasks"
+  | "bugs"
+  | "sprint"
+  | "roadmap"
+  | "analytics"
+  | "releaseNotes";
+
 export interface Widget {
   id: string;
-  type: "projects" | "tasks" | "bugs" | "sprint" | "roadmap";
+  type: WidgetType;
   label: string;
   enabled: boolean;
   order: number;
 }
+
+export type ModuleName = "kanban" | "analytics" | "releaseNotes" | "sprintSummary";
 
 export interface UIConfig {
   theme: {
     mode: ThemeMode;
     preset: ThemePreset;
   };
-  modules: {
-    kanban: boolean;
-    analytics: boolean;
-    releaseNotes: boolean;
-    sprintSummary: boolean;
-  };
+  modules: Record<ModuleName, boolean>;
   dashboard: {
     layout: DashboardLayout;
     density: DensityMode;
@@ -82,27 +88,24 @@ export interface UIConfig {
   };
 }
 
-export type OperationType =
-  | "enable_module"
-  | "disable_module"
-  | "set_theme"
-  | "set_theme_mode"
-  | "set_dashboard_layout"
-  | "set_density"
-  | "reorder_widgets"
-  | "set_task_view"
-  | "toggle_bug_severity"
-  | "highlight_critical_bugs"
-  | "reset_config"
-  | "undo_last_change"
-  | "optimize_workspace";
+/** Every change to UIConfig is one of these. The payload type follows the operation type. */
+export type OperationAction =
+  | { type: "enable_module"; payload: { module: ModuleName } }
+  | { type: "disable_module"; payload: { module: ModuleName } }
+  | { type: "set_theme"; payload: { preset: ThemePreset } }
+  | { type: "set_dashboard_layout"; payload: { layout: DashboardLayout } }
+  | { type: "set_density"; payload: { density: DensityMode } }
+  | { type: "move_widget_to_top"; payload: { widget: WidgetType } }
+  | { type: "set_task_view"; payload: { viewMode: TaskViewMode } }
+  | { type: "sort_tasks_by_priority"; payload: { enabled: boolean } }
+  | { type: "toggle_bug_severity"; payload: { enabled: boolean } }
+  | { type: "highlight_critical_bugs"; payload: { enabled: boolean } }
+  | { type: "reset_config"; payload: Record<string, never> }
+  | { type: "undo_last_change"; payload: Record<string, never> };
 
-export interface Operation {
-  type: OperationType;
-  payload: Record<string, unknown>;
-  description: string;
-  timestamp: string;
-}
+export type OperationType = OperationAction["type"];
+
+export type Operation = OperationAction & { description: string };
 
 export interface CommandEntry {
   id: string;

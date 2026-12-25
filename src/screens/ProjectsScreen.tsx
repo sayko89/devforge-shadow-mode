@@ -47,9 +47,8 @@ const styles = StyleSheet.create({
     marginBottom: UI_SPACING.xl,
   },
   title: {
-    fontFamily: "SpaceMono",
+    fontFamily: "SpaceMonoBold",
     fontSize: 24,
-    fontWeight: "bold",
     letterSpacing: 2,
   },
   subtitle: {

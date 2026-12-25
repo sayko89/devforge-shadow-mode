@@ -72,6 +72,9 @@ export const THEME_PRESETS = {
   },
 };
 
+/** Lower comes first. Used for both task priority and bug severity. */
+export const PRIORITY_ORDER = { critical: 0, high: 1, medium: 2, low: 3 } as const;
+
 export const UI_SPACING = {
   xs: 4,
   sm: 8,

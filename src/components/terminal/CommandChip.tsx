@@ -25,6 +25,7 @@ export const CommandChip: React.FC<CommandChipProps> = ({ label, onPress }) => {
     <Animated.View style={animatedStyle}>
       <Pressable
         onPress={handlePress}
+        accessibilityRole="button"
         style={({ pressed }) => [
           styles.chip,
           {

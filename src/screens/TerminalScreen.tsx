@@ -21,6 +21,8 @@ import { ScanlineOverlay } from "../components/common/ScanlineOverlay";
 import { GlowCard } from "../components/common/GlowCard";
 import { CommandChip } from "../components/terminal/CommandChip";
 import { LiftScorePanel } from "../components/terminal/LiftScorePanel";
+import { fold } from "../utils/commandParser";
+import { getSuggestion } from "../utils/suggestion";
 import { UI_SPACING } from "../constants/theme";
 
 const SUGGESTED_COMMANDS = [
@@ -30,7 +32,12 @@ const SUGGESTED_COMMANDS = [
   "switch to neon purple theme",
   "switch to neon green theme",
   "make dashboard compact",
+  "add task ...",
+  "add critical bug ...",
+  "import issues ...",
   "highlight critical bugs",
+  "move bugs to top",
+  "enable analytics",
   "show system state",
   "undo last change",
   "reset config",
@@ -39,18 +46,29 @@ const SUGGESTED_COMMANDS = [
 export const TerminalScreen: React.FC = () => {
   const colors = useTheme();
   const insets = useSafeAreaInsets();
-  const { logs } = useAppStore();
-  const { commandHistory, executeCommand } = useConfigStore();
-  
+  const { logs, tasks, bugs } = useAppStore();
+  const { uiConfig, commandHistory, executeCommand } = useConfigStore();
+  const suggestion = getSuggestion(uiConfig, tasks, bugs);
+
   const [inputValue, setInputValue] = useState("");
-  const scrollRef = useRef<ScrollView>(null);
   const inputRef = useRef<TextInput>(null);
+  const scrollRef = useRef<ScrollView>(null);
 
   const handleExecute = useCallback((cmd: string) => {
     if (!cmd.trim()) return;
     executeCommand(cmd.trim());
     setInputValue("");
   }, [executeCommand]);
+
+  // While typing, the chips narrow down to matching commands.
+  const typed = fold(inputValue);
+  const chips = SUGGESTED_COMMANDS.filter((cmd) => cmd.includes(typed));
+
+  const handleChip = (cmd: string) => {
+    if (!cmd.endsWith("...")) return handleExecute(cmd);
+    setInputValue(cmd.slice(0, -3)); // Needs a title or a repository: let the user finish it.
+    inputRef.current?.focus();
+  };
 
   return (
     <KeyboardAvoidingView
@@ -94,6 +112,12 @@ export const TerminalScreen: React.FC = () => {
           <FlatList
             data={commandHistory}
             keyExtractor={(item) => item.id}
+            keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={
+              <Text style={[styles.cmdOp, { color: colors.mutedForeground }]}>
+                Tap a command below or type &apos;help&apos;.
+              </Text>
+            }
             renderItem={({ item }) => (
               <Animated.View entering={FadeInDown} style={styles.cmdBlock}>
                 <Text style={[styles.cmdInput, { color: colors.mutedForeground }]}>
@@ -113,15 +137,32 @@ export const TerminalScreen: React.FC = () => {
           />
         </View>
 
+        {suggestion && (
+          <Pressable
+            onPress={() => handleExecute(suggestion.command)}
+            accessibilityRole="button"
+            style={[styles.suggestion, { borderColor: colors.accent }]}
+          >
+            <Text style={[styles.suggestionText, { color: colors.mutedForeground }]}>
+              {suggestion.message}{" "}
+              <Text style={{ color: colors.accent }}>Run: {suggestion.command}</Text>
+            </Text>
+          </Pressable>
+        )}
+
         <View style={styles.chipsContainer}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-            {SUGGESTED_COMMANDS.map((cmd) => (
-              <CommandChip key={cmd} label={cmd} onPress={handleExecute} />
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
+            {chips.map((cmd) => (
+              <CommandChip key={cmd} label={cmd} onPress={handleChip} />
             ))}
           </ScrollView>
         </View>
 
-        <GlowCard style={[styles.inputRow, { marginBottom: Math.max(insets.bottom, UI_SPACING.md) }]}>
+        <GlowCard style={[styles.inputRow, { marginBottom: UI_SPACING.md }]}>
           <Text style={[styles.prompt, { color: colors.primary }]}>{">"}</Text>
           <TextInput
             ref={inputRef}
@@ -134,7 +175,7 @@ export const TerminalScreen: React.FC = () => {
             autoCapitalize="none"
             autoCorrect={false}
           />
-          <Pressable onPress={() => handleExecute(inputValue)} style={styles.sendBtn}>
+          <Pressable onPress={() => handleExecute(inputValue)} style={styles.sendBtn} accessibilityLabel="Run command" accessibilityRole="button">
             <Feather name="send" size={16} color={colors.primary} />
           </Pressable>
         </GlowCard>
@@ -155,9 +196,8 @@ const styles = StyleSheet.create({
     paddingBottom: UI_SPACING.md,
   },
   headerTitle: {
-    fontFamily: "SpaceMono",
+    fontFamily: "SpaceMonoBold",
     fontSize: 18,
-    fontWeight: "bold",
     letterSpacing: 2,
   },
   headerSub: {
@@ -226,6 +266,16 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginLeft: UI_SPACING.md,
     marginTop: 4,
+  },
+  suggestion: {
+    borderLeftWidth: 2,
+    paddingVertical: UI_SPACING.sm,
+    paddingHorizontal: UI_SPACING.md,
+    marginBottom: UI_SPACING.sm,
+  },
+  suggestionText: {
+    fontFamily: "SpaceMono",
+    fontSize: 11,
   },
   chipsContainer: {
     height: 44,

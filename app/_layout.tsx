@@ -8,18 +8,19 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
-  const [loaded] = useFonts({
+  const [loaded, error] = useFonts({
     SpaceMono: SpaceMono_400Regular,
     SpaceMonoBold: SpaceMono_700Bold,
   });
 
   useEffect(() => {
-    if (loaded) {
+    if (loaded || error) {
       SplashScreen.hideAsync();
     }
-  }, [loaded]);
+  }, [loaded, error]);
 
-  if (!loaded) {
+  // If the font fails to load, continue with the system font instead of a stuck splash screen.
+  if (!loaded && !error) {
     return null;
   }
 
