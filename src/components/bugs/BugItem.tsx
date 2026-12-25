@@ -56,9 +56,8 @@ const styles = StyleSheet.create({
     marginBottom: UI_SPACING.sm,
   },
   title: {
-    fontFamily: "SpaceMono",
+    fontFamily: "SpaceMonoBold",
     fontSize: 14,
-    fontWeight: "bold",
     flex: 1,
     marginRight: UI_SPACING.sm,
   },
@@ -68,9 +67,8 @@ const styles = StyleSheet.create({
     borderRadius: UI_RADIUS.sm,
   },
   severityText: {
-    fontFamily: "SpaceMono",
+    fontFamily: "SpaceMonoBold",
     fontSize: 9,
-    fontWeight: "bold",
   },
   footer: {
     flexDirection: "row",

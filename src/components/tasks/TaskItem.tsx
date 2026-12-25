@@ -1,6 +1,7 @@
 import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { Task } from "../../types";
+import { useConfigStore } from "../../store/useConfigStore";
 import { useTheme } from "../../utils/theme";
 import { GlowCard } from "../common/GlowCard";
 import { UI_RADIUS, UI_SPACING } from "../../constants/theme";
@@ -11,6 +12,7 @@ interface TaskItemProps {
 
 export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
   const colors = useTheme();
+  const showHours = useConfigStore((s) => s.uiConfig.tasks.showEstimatedHours);
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
@@ -28,7 +30,10 @@ export const TaskItem: React.FC<TaskItemProps> = ({ task }) => {
         <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>{task.title}</Text>
       </View>
       <View style={styles.footer}>
-        <Text style={[styles.project, { color: colors.mutedForeground }]}>{task.projectName}</Text>
+        <Text style={[styles.project, { color: colors.mutedForeground }]}>
+          {task.projectName}
+          {showHours && task.estimatedHours ? ` / ${task.estimatedHours}h` : ""}
+        </Text>
         <View style={[styles.statusBadge, { backgroundColor: colors.muted }]}>
           <Text style={[styles.statusText, { color: colors.primary }]}>{task.status.replace("_", " ")}</Text>
         </View>

@@ -1,95 +1,127 @@
+<p align="center">
+  <img src="assets/banner.svg" alt="DevForge // Shadow Mode: optimize workspace komutu ve uyguladığı değişiklikler" width="100%">
+</p>
+
+<p align="center">
+  <b>Komutu yaz, arayüz değişsin.</b><br>
+  <i>Terminalinden yönetilen, Mr. Robot havasında bir geliştirici paneli (React Native + Expo).</i>
+</p>
+
+<p align="center">
+  <a href="https://github.com/sayko89/devforge-shadow-mode/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/sayko89/devforge-shadow-mode/actions/workflows/ci.yml/badge.svg"></a>
+  <img alt="Expo SDK 54" src="https://img.shields.io/badge/Expo-SDK%2054-a855f7?style=flat-square&labelColor=0a0c0a">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-strict-a855f7?style=flat-square&labelColor=0a0c0a">
+  <img alt="Testler: 38 geçiyor" src="https://img.shields.io/badge/testler-38%20ge%C3%A7iyor-00aa55?style=flat-square&labelColor=0a0c0a">
+  <a href="LICENSE"><img alt="Lisans: MIT" src="https://img.shields.io/badge/lisans-MIT-00aa55?style=flat-square&labelColor=0a0c0a"></a>
+</p>
+
+<p align="center">
+  <a href="#30-saniyede-dene">30 saniyede dene</a> &nbsp;·&nbsp;
+  <a href="#komutlar">Komutlar</a> &nbsp;·&nbsp;
+  <a href="#nasıl-çalışır">Nasıl çalışır?</a> &nbsp;·&nbsp;
+  <a href="#kurulum">Kurulum</a> &nbsp;·&nbsp;
+  <a href="#sınırlar">Sınırlar</a> &nbsp;·&nbsp;
+  <a href="MOBILE.md">Geliştirme günlüğü</a>
+</p>
+
 # DevForge // Shadow Mode
 
-A Mr. Robot-inspired, dark developer dashboard where an embedded AI terminal modifies the app configuration in real time.
+DevForge projeleri, görevleri ve hataları gösteren bir mobil panel. Ayarlar menüsü yok: tema, pano yoğunluğu, kanban görünümü ve widget sırası terminale yazılan komutlarla değişiyor. Değişiklik bütün sekmelere anında yansıyor, **System** sekmesinde de o anki yapılandırma okunuyor.
 
-## Concept
-DevForge Shadow Mode is a high-performance developer cockpit designed for deep-work sessions. It features a config-driven architecture that allows operators to modify the UI, enable/disable modules, and optimize their workspace through a central command terminal.
+| `optimize workspace` öncesi | Komut | Sonrası |
+| :---: | :---: | :---: |
+| <img src="docs/images/dashboard-once.png" alt="Normal yoğunlukta pano: önce projeler, altta görevler ve kritik hatalar" width="260"> | <img src="docs/images/terminal-optimize.png" alt="Terminal: tek komutun uyguladığı altı işlem ve 135 kg olan Lift Score" width="260"> | <img src="docs/images/dashboard-sonra.png" alt="Sıkışık pano: kritik hatalar kırmızı çerçeveyle en üstte" width="260"> |
 
-## Features
-- **Dynamic Terminal**: Execute operations that reconfigure the UI in real-time.
-- **Config-Driven Architecture**: The entire app state is driven by a central UI configuration.
-- **Adaptive Dashboard**: Responsive layouts that adjust density and visibility based on operator needs.
-- **Sprint Management**: Tasks and bugs tracking with multiple view modes (List/Kanban).
-- **System State Observation**: Live view of the current application configuration.
+## 30 saniyede dene
 
-## Supported Commands
-- `enable kanban view` / `disable kanban view`
-- `switch to neon green theme` / `switch to neon purple theme`
-- `make dashboard minimal` / `make dashboard compact`
-- `highlight critical bugs` / `show bug severity`
-- `enable sprint summary`
-- `show system state`
-- `optimize workspace` (Applies multiple productivity optimizations)
-- `undo last change`
-- `reset config`
+1. **Terminal** sekmesinde `optimize workspace` çipine dokun. Lift Score 75 kg'dan 135 kg'a çıkar.
+2. **Dashboard**'a geç: kritik hatalar en üstte, kartlar sıkışık. **Tasks** artık kanban.
+3. `mor temaya geç ve analytics aç` yaz. Tek satırda iki komut çalışır.
+4. `undo last change` yaz: tema ve analytics geri alınır. Bir kez daha yaz: 1. adım da geri alınır.
+5. Uygulamayı kapatıp aç. Yapılandırma kaldığı gibi durur.
 
-## Tech Stack
-- **Framework**: React Native + Expo
-- **Routing**: Expo Router
-- **State Management**: Zustand (with Persistence)
-- **Styling**: React Native StyleSheet (Shadow Mode Design System)
-- **Animations**: React Native Reanimated
+| Kanban | Canlı yapılandırma | Mor tema |
+| :---: | :---: | :---: |
+| <img src="docs/images/kanban.png" alt="Görevler kanban sütunlarında" width="260"> | <img src="docs/images/system-state.png" alt="System State ekranı: kopyala, geri al, sıfırla düğmeleri ve yapılandırma" width="260"> | <img src="docs/images/mor-tema.png" alt="Mor temalı pano, analytics widget'ı açık" width="260"> |
 
-## Architecture
-DevForge uses a **Deterministic Operation Model**:
-1. Operator enters a natural language command.
-2. The `CommandParser` maps the command to a set of structured `Operations`.
-3. The `ConfigStore` applies these operations to the `UIConfig`.
-4. All UI components subscribe to `UIConfig` and re-render instantly to reflect changes.
+## Komutlar
 
-## Installation & Run
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Start the development server:
-   ```bash
-   npx expo start
-   ```
+| Komut | Ne değişir? |
+|---|---|
+| `optimize workspace` | Sıkışık pano, kanban, sprint özeti, önem rozetleri, kritik hata vurgusu, hatalar en üstte |
+| `enable kanban view` / `disable kanban view` | Görev görünümü |
+| `switch to neon green theme` / `switch to neon purple theme` | Tema |
+| `make dashboard minimal` / `compact` / `normal` | Pano yoğunluğu |
+| `switch to grid layout` / `switch to list layout` | Küçük widget'lar yan yana ya da alt alta |
+| `move bugs to top` | Widget sırası |
+| `highlight critical bugs`, `show bug severity` / `hide bug severity` | Hata görünümü |
+| `sort tasks by priority` | Görev sırası |
+| `enable` / `disable` + `sprint summary`, `analytics`, `release notes` | Panodaki modüller |
+| `undo last change`, `reset config` | Son 20 değişikliği adım adım geri alma, varsayılana dönme |
+| `show system state`, `help` | Bilgi |
 
-## Demo Flow
-1. Open the **Terminal** tab.
-2. Tap the `optimize workspace` chip. Observe the logs and system state change.
-3. Switch to the **Dashboard** or **Tasks** tab to see the compact/kanban layout.
-4. Try `switch to neon purple theme` to see the global theme shift.
-5. Use `reset config` to return to factory settings.
+Birebir yazmak şart değil. `I have too many tasks, make this easier to manage` kanbanı, sıkışık panoyu ve öncelik sıralamasını birlikte açar. Komutların çoğunun Türkçesi de çalışır: `kanbanı kapat`, `hataları üste taşı`, `son değişikliği geri al`. Komutlar `and`, `then`, `ve` ya da virgülle bağlanabilir.
 
+Terminal verilere bakıp öneri de getirir. Açık kritik hata varken vurgu kapalıysa "2 critical bugs are open" yazar, dokununca komutu çalıştırır.
 
-Ne yapabilince mobil uygulama, Naim gibi ağırlığının 3 katını kaldırıp, dünya rekor kırmış olacaktır?
+## Nasıl çalışır?
 
-Chat gerçekten sistemi değiştirir
-Sadece cevap vermez. Tema, layout, kanban, bug highlight, widget sırası gibi şeyleri anında değiştirir.
-“Optimize workspace” tek komutla çoklu dönüşüm yapar
-Mesela:
-optimize workspace
-→ kanban açılır
-→ dashboard compact olur
-→ critical bugs öne çıkar
-→ sprint summary açılır
-→ bug widget en üste taşınır
-System State ekranı canlı güncellenir
-Kullanıcı komut verince JSON/config değişimi görünür. Bu, “AI ne yaptı?” sorusunun kanıtıdır.
-Undo çalışır
-undo last change dediğinde önceki config’e döner. Bu küçük ama mühendislik olarak güçlü bir detaydır.
-Uygulama öneri verebilir
-Örnek:
-“5 kritik bug açık. Bug triage panelini açmamı ister misin?”
-Bu, app’i pasif araçtan aktif asistana çevirir.
-Komutlar doğal dil gibi çalışır
-Sadece enable kanban değil:
-“I have too many tasks, make this easier to manage”
-→ kanban + compact + priority sort çalışır.
-NAIM-style Lift Score gösterir
-App içinde küçük panel:
-Current Lift: 45kg / Target: 135kg
-veya
-3x Lift Progress: 72%
+```mermaid
+flowchart LR
+    A["Komut"] --> B["commandParser<br>kurallar"]
+    B -->|"Operation[]"| C["applyOperations<br>saf fonksiyon"]
+    C -->|"yeni UIConfig"| D["useConfigStore<br>undo yığını"]
+    D --> E["Dashboard · Tasks<br>Bugs · System"]
+    D --> F["AsyncStorage"]
+    B -->|"tanınmadı"| G["Hata mesajı<br>ve log"]
+```
 
-Net hedef cümlesi:
+Terminal ekrana doğrudan dokunmaz. Yazılan cümle önce tipli işlemlere (`Operation`) çevrilir, işlemler yapılandırmaya uygulanır, ekranlar da yalnızca yapılandırmayı okur. Hangi komutun neyi değiştirdiği bu yüzden log'da satır satır görünür ve test edilebilir.
 
-Bu uygulama dünya rekorunu, kullanıcıdan aldığı basit komutları gerçek zamanlı ürün geliştirme operasyonlarına çevirip kendi arayüzünü, modüllerini ve davranışını dönüştürebildiğinde kırmış olur.
-En güçlü demo komutu:
+**Arkada bir dil modeli yok.** Komutları kural tabanlı bir ayrıştırıcı çözüyor: aynı cümle her zaman aynı sonucu verir, internet gerekmez.
 
-optimize workspace
+**Lift Score**, dersteki "Naim gibi ağırlığının 3 katını kaldırmak" hedefinin sembolik göstergesi. Taban 45 kg, `optimize workspace`'in açtığı altı özelliğin her biri 15 kg; altısı birden açıkken 135 kg, yani tam 3 kat. Hedefin ilk hâli [docs/hedef.md](docs/hedef.md) içinde.
 
-Bu komut tek başına gözle görünür 5-6 değişiklik yapıyorsa proje “3x ağırlık kaldırmış” sayılır.
+## Kurulum
+
+Node.js 20 veya üstü gerekir.
+
+```bash
+npm ci
+npm start          # QR kodu Expo Go ile okut
+npm run web        # tarayıcıda aç
+npm run check      # tip kontrolü + 38 test
+```
+
+Windows'ta APK almak için `build_apk.bat` dosyasını çalıştır (JDK 17 ve Android SDK kurulu olmalı). Çıktı `android\app\build\outputs\apk\release\` altına düşer.
+
+## Depo yapısı
+
+```text
+app/                 Expo Router rotaları
+src/
+  screens/           Terminal, Dashboard, Projects, Tasks, Bugs, System
+  components/        kartlar, widget'lar, terminal parçaları
+  store/             yapılandırma (undo dahil) ve örnek veriler
+  utils/             commandParser, operations, liftScore, suggestion
+  data/              örnek projeler, görevler, hatalar
+tests/               komut motoru ve store testleri
+docs/                hedef notu, kullanılan promptlar, ekran görüntüleri
+MOBILE.md            iterasyon günlüğü
+```
+
+## Sınırlar
+
+- Projeler, görevler ve hatalar örnek veri. Uygulamadan eklenemiyor ya da düzenlenemiyor.
+- Ayrıştırıcı yalnızca kurallarındaki kalıpları tanır. Tanımadığı cümlede hata verir ve `help` önerir.
+- Testler komut motorunu ve store'u kapsıyor. Ekranların otomatik testi yok.
+
+## Yol haritası
+
+- [ ] Terminalden görev ve hata ekleme (`add task ...`)
+- [ ] GitHub Issues'tan gerçek veri çekme
+- [ ] Web sürümünü canlı demo olarak yayınlama
+
+## Lisans
+
+[MIT](LICENSE)

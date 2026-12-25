@@ -31,3 +31,10 @@
 - **Weight Estimate**: 150kg
 - **Notes**: Final polish for GitHub submission.
 - **Total Lift Score**: 800kg
+
+
+## Iteration 5: Bug Fixes & Command Engine v2
+- **Feature/Fix**: Undo/reset, web build, APK script, config-driven dashboard
+- **Prompt Used**: Bu repoyu düzenle, hata varsa düzelt, eklenecek bir şey varsa ekle, README'sini diğer projelerimize benzet.
+- **Result**: `optimize workspace` no longer overwrites the factory defaults, so undo and reset work. The web build no longer opens to a blank page. Missing icons were added and the APK script was fixed. Dashboard widgets now follow the config. Added multi-step undo, Turkish and combined commands, suggestions, 38 tests and CI.
+- **Notes**: The in-app Lift Score now runs from 45kg to 135kg (3x), and `optimize workspace` reaches exactly 3x. No weight estimate was given for this iteration.

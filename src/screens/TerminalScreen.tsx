@@ -21,6 +21,7 @@ import { ScanlineOverlay } from "../components/common/ScanlineOverlay";
 import { GlowCard } from "../components/common/GlowCard";
 import { CommandChip } from "../components/terminal/CommandChip";
 import { LiftScorePanel } from "../components/terminal/LiftScorePanel";
+import { getSuggestion } from "../utils/suggestion";
 import { UI_SPACING } from "../constants/theme";
 
 const SUGGESTED_COMMANDS = [
@@ -31,6 +32,8 @@ const SUGGESTED_COMMANDS = [
   "switch to neon green theme",
   "make dashboard compact",
   "highlight critical bugs",
+  "move bugs to top",
+  "enable analytics",
   "show system state",
   "undo last change",
   "reset config",
@@ -39,12 +42,12 @@ const SUGGESTED_COMMANDS = [
 export const TerminalScreen: React.FC = () => {
   const colors = useTheme();
   const insets = useSafeAreaInsets();
-  const { logs } = useAppStore();
-  const { commandHistory, executeCommand } = useConfigStore();
-  
+  const { logs, tasks, bugs } = useAppStore();
+  const { uiConfig, commandHistory, executeCommand } = useConfigStore();
+  const suggestion = getSuggestion(uiConfig, tasks, bugs);
+
   const [inputValue, setInputValue] = useState("");
   const scrollRef = useRef<ScrollView>(null);
-  const inputRef = useRef<TextInput>(null);
 
   const handleExecute = useCallback((cmd: string) => {
     if (!cmd.trim()) return;
@@ -94,6 +97,12 @@ export const TerminalScreen: React.FC = () => {
           <FlatList
             data={commandHistory}
             keyExtractor={(item) => item.id}
+            keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={
+              <Text style={[styles.cmdOp, { color: colors.mutedForeground }]}>
+                Tap a command below or type &apos;help&apos;.
+              </Text>
+            }
             renderItem={({ item }) => (
               <Animated.View entering={FadeInDown} style={styles.cmdBlock}>
                 <Text style={[styles.cmdInput, { color: colors.mutedForeground }]}>
@@ -113,18 +122,34 @@ export const TerminalScreen: React.FC = () => {
           />
         </View>
 
+        {suggestion && (
+          <Pressable
+            onPress={() => handleExecute(suggestion.command)}
+            accessibilityRole="button"
+            style={[styles.suggestion, { borderColor: colors.accent }]}
+          >
+            <Text style={[styles.suggestionText, { color: colors.mutedForeground }]}>
+              {suggestion.message}{" "}
+              <Text style={{ color: colors.accent }}>Run: {suggestion.command}</Text>
+            </Text>
+          </Pressable>
+        )}
+
         <View style={styles.chipsContainer}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+          >
             {SUGGESTED_COMMANDS.map((cmd) => (
               <CommandChip key={cmd} label={cmd} onPress={handleExecute} />
             ))}
           </ScrollView>
         </View>
 
-        <GlowCard style={[styles.inputRow, { marginBottom: Math.max(insets.bottom, UI_SPACING.md) }]}>
+        <GlowCard style={[styles.inputRow, { marginBottom: UI_SPACING.md }]}>
           <Text style={[styles.prompt, { color: colors.primary }]}>{">"}</Text>
           <TextInput
-            ref={inputRef}
             style={[styles.input, { color: colors.terminalText }]}
             value={inputValue}
             onChangeText={setInputValue}
@@ -134,7 +159,7 @@ export const TerminalScreen: React.FC = () => {
             autoCapitalize="none"
             autoCorrect={false}
           />
-          <Pressable onPress={() => handleExecute(inputValue)} style={styles.sendBtn}>
+          <Pressable onPress={() => handleExecute(inputValue)} style={styles.sendBtn} accessibilityLabel="Run command" accessibilityRole="button">
             <Feather name="send" size={16} color={colors.primary} />
           </Pressable>
         </GlowCard>
@@ -155,9 +180,8 @@ const styles = StyleSheet.create({
     paddingBottom: UI_SPACING.md,
   },
   headerTitle: {
-    fontFamily: "SpaceMono",
+    fontFamily: "SpaceMonoBold",
     fontSize: 18,
-    fontWeight: "bold",
     letterSpacing: 2,
   },
   headerSub: {
@@ -226,6 +250,16 @@ const styles = StyleSheet.create({
     fontSize: 13,
     marginLeft: UI_SPACING.md,
     marginTop: 4,
+  },
+  suggestion: {
+    borderLeftWidth: 2,
+    paddingVertical: UI_SPACING.sm,
+    paddingHorizontal: UI_SPACING.md,
+    marginBottom: UI_SPACING.sm,
+  },
+  suggestionText: {
+    fontFamily: "SpaceMono",
+    fontSize: 11,
   },
   chipsContainer: {
     height: 44,

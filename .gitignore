@@ -12,9 +12,10 @@ yarn-error.log*
 replit.md
 pnpm-lock.yaml
 pnpm-workspace.yaml
-lib/
-scripts/
-artifacts/
 .agents/
 .npmrc
 *.tsbuildinfo
+android/
+ios/
+*.apk
+expo-env.d.ts

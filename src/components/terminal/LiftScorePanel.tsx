@@ -1,32 +1,19 @@
-import React, { useMemo } from "react";
+import React from "react";
 import { StyleSheet, Text, View } from "react-native";
 import { useConfigStore } from "../../store/useConfigStore";
 import { useTheme } from "../../utils/theme";
+import { getLiftScore } from "../../utils/liftScore";
 import { UI_RADIUS, UI_SPACING } from "../../constants/theme";
 
 export const LiftScorePanel: React.FC = () => {
   const colors = useTheme();
-  const uiConfig = useConfigStore((s) => s.uiConfig);
-
-  const lift = useMemo(() => {
-    // Simplified lift score calculation
-    let kg = 150;
-    if (uiConfig.modules.kanban) kg += 25;
-    if (uiConfig.dashboard.density === "compact") kg += 15;
-    if (uiConfig.bugs.highlightCritical) kg += 10;
-    
-    const features = Object.values(uiConfig.modules).filter(Boolean).length;
-    const modules = 4; // Total modules
-    
-    return { kg, target: 450, features, modules };
-  }, [uiConfig]);
-
+  const lift = getLiftScore(useConfigStore((s) => s.uiConfig));
   const progress = Math.min(100, Math.round((lift.kg / lift.target) * 100));
 
   return (
     <View style={[styles.container, { borderColor: colors.border, backgroundColor: colors.card }]}>
       <View style={styles.header}>
-        <Text style={[styles.title, { color: colors.accent }]}>⚡ LIFT SCORE</Text>
+        <Text style={[styles.title, { color: colors.accent }]}>LIFT SCORE</Text>
         <Text style={[styles.score, { color: colors.primary }]}>
           {lift.kg}kg <Text style={{ color: colors.mutedForeground }}>/ {lift.target}kg</Text>
         </Text>
@@ -36,10 +23,10 @@ export const LiftScorePanel: React.FC = () => {
       </View>
       <View style={styles.stats}>
         <Text style={[styles.stat, { color: colors.mutedForeground }]}>
-          FEAT <Text style={{ color: colors.primary }}>{lift.features}</Text>
+          FEAT <Text style={{ color: colors.primary }}>{lift.active}/{lift.total}</Text>
         </Text>
         <Text style={[styles.stat, { color: colors.mutedForeground }]}>
-          MODS <Text style={{ color: colors.primary }}>{lift.modules}/4</Text>
+          MODS <Text style={{ color: colors.primary }}>{lift.modulesOn}/{lift.modulesTotal}</Text>
         </Text>
         <Text style={[styles.stat, { color: colors.accent }]}>3x BW TARGET</Text>
       </View>
@@ -61,15 +48,13 @@ const styles = StyleSheet.create({
     marginBottom: UI_SPACING.sm,
   },
   title: {
-    fontFamily: "SpaceMono",
+    fontFamily: "SpaceMonoBold",
     fontSize: 10,
-    fontWeight: "bold",
     letterSpacing: 2,
   },
   score: {
-    fontFamily: "SpaceMono",
+    fontFamily: "SpaceMonoBold",
     fontSize: 14,
-    fontWeight: "bold",
   },
   track: {
     height: 4,

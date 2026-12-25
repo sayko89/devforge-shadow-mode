@@ -1,10 +1,12 @@
 import React from "react";
 import { Tabs } from "expo-router";
 import { Feather } from "@expo/vector-icons";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTheme } from "../../src/utils/theme";
 
 export default function TabLayout() {
   const colors = useTheme();
+  const insets = useSafeAreaInsets();
 
   return (
     <Tabs
@@ -13,8 +15,8 @@ export default function TabLayout() {
         tabBarStyle: {
           backgroundColor: colors.background,
           borderTopColor: colors.border,
-          height: 60,
-          paddingBottom: 8,
+          height: 60 + insets.bottom,
+          paddingBottom: 8 + insets.bottom,
         },
         tabBarActiveTintColor: colors.primary,
         tabBarInactiveTintColor: colors.mutedForeground,
@@ -38,6 +40,8 @@ export default function TabLayout() {
           tabBarIcon: ({ color }) => <Feather name="grid" size={20} color={color} />,
         }}
       />
+      {/* No tab button: opened from the projects widget on the dashboard. */}
+      <Tabs.Screen name="projects" options={{ href: null }} />
       <Tabs.Screen
         name="tasks"
         options={{

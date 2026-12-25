@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="DevForge // Shadow Mode: komutu yaz, arayüz değişsin">
+  <defs>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 .5H4" stroke="#fff" stroke-opacity=".035"/></pattern>
+  </defs>
+  <rect width="1200" height="300" fill="#0a0c0a"/>
+  <g font-family="Consolas, Menlo, 'DejaVu Sans Mono', monospace">
+    <text x="60" y="122" font-size="60" font-weight="700" fill="#00ff88" letter-spacing="4">DEVFORGE</text>
+    <text x="62" y="164" font-size="26" fill="#a855f7" letter-spacing="4">// SHADOW MODE</text>
+    <text x="62" y="226" font-size="20" fill="#b8d4b8">Komutu yaz, arayüz değişsin.</text>
+    <rect x="620" y="42" width="520" height="216" rx="10" fill="#111411" stroke="#1e2a1e" stroke-width="2"/>
+    <text x="646" y="84" font-size="19" fill="#e8f5e8"><tspan fill="#00ff88">&gt;</tspan> optimize workspace</text>
+    <g font-size="15" fill="#a855f7">
+      <text x="668" y="114">· Dashboard density set to compact</text>
+      <text x="668" y="138">· Task view set to kanban</text>
+      <text x="668" y="162">· Critical bug highlighting enabled</text>
+      <text x="668" y="186">· Bugs widget moved to top</text>
+    </g>
+    <text x="646" y="220" font-size="15" fill="#00ff88">LIFT 135kg / 135kg</text>
+  </g>
+  <rect x="646" y="232" width="468" height="7" rx="3.5" fill="#00ff88"/>
+  <rect width="1200" height="300" fill="url(#scan)"/>
+</svg>

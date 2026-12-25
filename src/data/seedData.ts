@@ -10,8 +10,6 @@ export const seedProjects: Project[] = [
     progress: 67,
     startDate: "2024-01-15",
     targetDate: "2024-04-30",
-    taskCount: 12,
-    bugCount: 3,
   },
   {
     id: "p2",
@@ -22,8 +20,6 @@ export const seedProjects: Project[] = [
     progress: 42,
     startDate: "2024-02-01",
     targetDate: "2024-05-15",
-    taskCount: 8,
-    bugCount: 5,
   },
   {
     id: "p3",
@@ -34,8 +30,6 @@ export const seedProjects: Project[] = [
     progress: 89,
     startDate: "2023-11-01",
     targetDate: "2024-03-31",
-    taskCount: 5,
-    bugCount: 1,
   },
   {
     id: "p4",
@@ -46,8 +40,6 @@ export const seedProjects: Project[] = [
     progress: 28,
     startDate: "2024-01-20",
     targetDate: "2024-06-01",
-    taskCount: 15,
-    bugCount: 2,
   },
 ];
 
@@ -136,6 +128,18 @@ export const seedTasks: Task[] = [
     createdAt: "2024-03-07T09:00:00Z",
     updatedAt: "2024-03-15T10:00:00Z",
   },
+  {
+    id: "t8",
+    title: "Tune anomaly alert thresholds",
+    status: "todo",
+    projectId: "p4",
+    projectName: "Mesh Observer",
+    priority: "low",
+    estimatedHours: 5,
+    tags: ["alerts", "tuning"],
+    createdAt: "2024-03-11T09:00:00Z",
+    updatedAt: "2024-03-11T09:00:00Z",
+  },
 ];
 
 export const seedBugs: Bug[] = [
@@ -183,6 +187,17 @@ export const seedBugs: Bug[] = [
     createdAt: "2024-03-15T16:00:00Z",
     updatedAt: "2024-03-16T08:00:00Z",
   },
+  {
+    id: "b5",
+    title: "Trace view drops spans on long requests",
+    status: "resolved",
+    projectId: "p4",
+    projectName: "Mesh Observer",
+    severity: "medium",
+    tags: ["tracing", "ui"],
+    createdAt: "2024-03-09T10:00:00Z",
+    updatedAt: "2024-03-14T12:00:00Z",
+  },
 ];
 
 export const defaultUIConfig: UIConfig = {
@@ -205,6 +220,8 @@ export const defaultUIConfig: UIConfig = {
       { id: "w3", type: "bugs", label: "Critical Bugs", enabled: true, order: 2 },
       { id: "w4", type: "sprint", label: "Sprint Summary", enabled: true, order: 3 },
       { id: "w5", type: "roadmap", label: "Roadmap Progress", enabled: true, order: 4 },
+      { id: "w6", type: "analytics", label: "Analytics", enabled: true, order: 5 },
+      { id: "w7", type: "releaseNotes", label: "Release Notes", enabled: true, order: 6 },
     ],
   },
   bugs: {

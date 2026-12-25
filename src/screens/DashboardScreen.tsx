@@ -1,20 +1,32 @@
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useAppStore } from "../store/useAppStore";
+import { ModuleName, WidgetType } from "../types";
 import { useConfigStore } from "../store/useConfigStore";
 import { useTheme } from "../utils/theme";
-import { ProjectCard } from "../components/dashboard/ProjectCard";
+import { sortWidgets } from "../utils/operations";
+import { DashboardWidget } from "../components/dashboard/DashboardWidget";
 import { UI_SPACING } from "../constants/theme";
 
 export const DashboardScreen: React.FC = () => {
   const colors = useTheme();
   const insets = useSafeAreaInsets();
-  const { projects } = useAppStore();
-  const { uiConfig } = useConfigStore();
+  const { modules, dashboard } = useConfigStore((s) => s.uiConfig);
 
-  const isCompact = uiConfig.dashboard.density === "compact";
-  const isMinimal = uiConfig.dashboard.density === "minimal";
+  const moduleOf: Partial<Record<WidgetType, ModuleName>> = {
+    sprint: "sprintSummary",
+    analytics: "analytics",
+    releaseNotes: "releaseNotes",
+  };
+  const widgets = sortWidgets(dashboard.widgets).filter((w) => {
+    const module = moduleOf[w.type];
+    return w.enabled && (!module || modules[module]);
+  });
+
+  const minimal = dashboard.density === "minimal";
+  // Bugs and projects hold long titles, so they keep the full width in grid layout.
+  const isHalf = (type: WidgetType) =>
+    !minimal && dashboard.layout === "grid" && type !== "projects" && type !== "bugs";
 
   return (
     <View style={[styles.root, { backgroundColor: colors.background }]}>
@@ -27,28 +39,17 @@ export const DashboardScreen: React.FC = () => {
         <View style={styles.header}>
           <Text style={[styles.title, { color: colors.primary }]}>OPERATIONS</Text>
           <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-            ACTIVE DEPLOYMENTS & SERVICES
+            {`${dashboard.density.toUpperCase()} / ${dashboard.layout.toUpperCase()}`}
           </Text>
         </View>
 
-        {!isMinimal && (
-          <View style={styles.grid}>
-            {projects.map((project) => (
-              <ProjectCard key={project.id} project={project} />
-            ))}
-          </View>
-        )}
-
-        {isMinimal && (
-          <View style={styles.minimalList}>
-            {projects.map((project) => (
-              <View key={project.id} style={[styles.minimalItem, { borderBottomColor: colors.border }]}>
-                <Text style={[styles.minimalName, { color: colors.primary }]}>{project.name}</Text>
-                <Text style={[styles.minimalStatus, { color: colors.accent }]}>{project.progress}%</Text>
-              </View>
-            ))}
-          </View>
-        )}
+        <View style={[styles.widgets, !minimal && styles.spaced]}>
+          {widgets.map((widget) => (
+            <View key={widget.id} style={isHalf(widget.type) ? styles.half : styles.full}>
+              <DashboardWidget widget={widget} density={dashboard.density} />
+            </View>
+          ))}
+        </View>
       </ScrollView>
     </View>
   );
@@ -65,9 +66,8 @@ const styles = StyleSheet.create({
     marginBottom: UI_SPACING.xl,
   },
   title: {
-    fontFamily: "SpaceMono",
+    fontFamily: "SpaceMonoBold",
     fontSize: 24,
-    fontWeight: "bold",
     letterSpacing: 4,
   },
   subtitle: {
@@ -76,26 +76,18 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
     marginTop: 4,
   },
-  grid: {
+  widgets: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+  },
+  spaced: {
     gap: UI_SPACING.md,
   },
-  minimalList: {
-    gap: 0,
+  full: {
+    width: "100%",
   },
-  minimalItem: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingVertical: UI_SPACING.md,
-    borderBottomWidth: 1,
-  },
-  minimalName: {
-    fontFamily: "SpaceMono",
-    fontSize: 14,
-  },
-  minimalStatus: {
-    fontFamily: "SpaceMono",
-    fontSize: 14,
-    fontWeight: "bold",
+  half: {
+    flexGrow: 1,
+    flexBasis: "45%",
   },
 });

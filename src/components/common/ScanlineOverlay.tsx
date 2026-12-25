@@ -1,26 +1,25 @@
 import React from "react";
 import { StyleSheet, View } from "react-native";
+import Svg, { Defs, Line, Pattern, Rect } from "react-native-svg";
 
-export const ScanlineOverlay: React.FC = () => {
-  return (
-    <View style={styles.container} pointerEvents="none">
-      <View style={styles.scanlines} />
-    </View>
-  );
-};
+export const ScanlineOverlay: React.FC = () => (
+  <View style={styles.container}>
+    <Svg width="100%" height="100%">
+      <Defs>
+        <Pattern id="scanlines" width={4} height={4} patternUnits="userSpaceOnUse">
+          <Line x1={0} y1={0.5} x2={4} y2={0.5} stroke="#ffffff" strokeWidth={1} />
+        </Pattern>
+      </Defs>
+      <Rect width="100%" height="100%" fill="url(#scanlines)" />
+    </Svg>
+  </View>
+);
 
 const styles = StyleSheet.create({
   container: {
     ...StyleSheet.absoluteFillObject,
     zIndex: 999,
-  },
-  scanlines: {
-    ...StyleSheet.absoluteFillObject,
-    backgroundColor: "transparent",
     opacity: 0.03,
-    // Note: In a real app we'd use a tiled image or an SVG for better scanline effect
-    // For simplicity, we just provide the layer here
-    borderBottomWidth: 1,
-    borderColor: "#ffffff",
+    pointerEvents: "none",
   },
 });

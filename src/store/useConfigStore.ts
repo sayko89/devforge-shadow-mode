@@ -2,79 +2,94 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { defaultUIConfig } from "../data/seedData";
-import { UIConfig, CommandEntry, Operation } from "../types";
+import { UIConfig, CommandEntry } from "../types";
 import { parseCommand } from "../utils/commandParser";
-import { applyOperations } from "../utils/operations";
+import { applyOperations, isSameConfig } from "../utils/operations";
+import { createId } from "../utils/id";
 import { useAppStore } from "./useAppStore";
+
+const MAX_UNDO = 20;
+const MAX_COMMANDS = 50;
 
 interface ConfigState {
   uiConfig: UIConfig;
-  previousConfig: UIConfig | null;
+  /** Earlier configs, newest last. Each undo takes one step back. */
+  undoStack: UIConfig[];
   commandHistory: CommandEntry[];
   executeCommand: (input: string) => void;
-  resetConfig: () => void;
-  undoLastChange: () => void;
 }
 
 export const useConfigStore = create<ConfigState>()(
   persist(
     (set, get) => ({
       uiConfig: defaultUIConfig,
-      previousConfig: null,
+      undoStack: [],
       commandHistory: [],
 
-      executeCommand: (input: string) => {
-        const { uiConfig, previousConfig, commandHistory } = get();
+      executeCommand: (input) => {
+        const { uiConfig, undoStack, commandHistory } = get();
         const { addLog } = useAppStore.getState();
+        const { recognized, operations, logs, response } = parseCommand(input);
 
-        const parseResult = parseCommand(input, uiConfig);
-        
-        // Add logs from parse result
-        parseResult.logs.forEach(log => addLog(log.level, log.message));
+        let nextConfig = uiConfig;
+        let nextStack = undoStack;
+        let message = response;
+        let success = recognized;
 
-        const commandEntry: CommandEntry = {
-          id: Math.random().toString(36).substring(7),
+        if (operations.some((o) => o.type === "undo_last_change")) {
+          const previous = undoStack[undoStack.length - 1];
+          if (previous) {
+            nextConfig = previous;
+            nextStack = undoStack.slice(0, -1);
+          } else {
+            message = "Nothing to undo.";
+            success = false;
+          }
+        } else if (operations.length > 0) {
+          const start = operations.some((o) => o.type === "reset_config") ? defaultUIConfig : uiConfig;
+          nextConfig = applyOperations(start, operations);
+          if (isSameConfig(nextConfig, uiConfig)) {
+            message = "Already active. No changes made.";
+            nextConfig = uiConfig;
+          } else {
+            nextStack = [...undoStack, uiConfig].slice(-MAX_UNDO);
+          }
+        }
+
+        const changed = nextConfig !== uiConfig;
+        if (changed || operations.length === 0) {
+          logs.forEach((log) => addLog(log.level, log.message));
+        } else {
+          addLog(success ? "INFO" : "WARN", message);
+        }
+
+        const entry: CommandEntry = {
+          id: createId(),
           input,
-          operations: parseResult.operations,
-          response: parseResult.response,
+          operations: changed ? operations : [],
+          response: message,
           timestamp: new Date().toISOString(),
-          success: parseResult.operations.length > 0 || !parseResult.response.includes("not recognized"),
+          success,
         };
 
-        let newConfig = { ...uiConfig };
-        let newPreviousConfig = previousConfig;
-
-        if (parseResult.operations.some(op => op.type === "reset_config")) {
-          newConfig = defaultUIConfig;
-          newPreviousConfig = null;
-        } else if (parseResult.operations.some(op => op.type === "undo_last_change")) {
-          if (previousConfig) {
-            newConfig = previousConfig;
-          }
-        } else if (parseResult.operations.length > 0) {
-          newPreviousConfig = { ...uiConfig };
-          newConfig = applyOperations(uiConfig, parseResult.operations);
-        }
-
         set({
-          uiConfig: newConfig,
-          previousConfig: newPreviousConfig,
-          commandHistory: [commandEntry, ...commandHistory].slice(0, 50),
+          uiConfig: nextConfig,
+          undoStack: nextStack,
+          commandHistory: [entry, ...commandHistory].slice(0, MAX_COMMANDS),
         });
-      },
-
-      resetConfig: () => set({ uiConfig: defaultUIConfig, previousConfig: null }),
-      
-      undoLastChange: () => {
-        const { previousConfig } = get();
-        if (previousConfig) {
-          set({ uiConfig: previousConfig, previousConfig: null });
-        }
       },
     }),
     {
       name: "devforge-config-storage",
+      version: 1,
       storage: createJSONStorage(() => AsyncStorage),
+      // v0 configs lack widgets that v1 renders, and may hold defaults corrupted by the old
+      // "optimize workspace". Start the config over and keep the command history.
+      migrate: (persisted) => ({
+        ...(persisted as ConfigState),
+        uiConfig: defaultUIConfig,
+        undoStack: [],
+      }),
     }
   )
 );

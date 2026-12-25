@@ -1,20 +1,24 @@
 @echo off
+rem Turkce karakterlerin dogru gorunmesi icin UTF-8
+chcp 65001 >nul
+cd /d "%~dp0"
 echo ====================================================
 echo DevForge // Shadow Mode - Otomatik APK Oluşturucu
 echo ====================================================
 echo.
 echo [1/3] Bağımlılıklar yükleniyor...
-call npm install --no-audit --no-fund
+call npm ci --no-audit --no-fund
 if %errorlevel% neq 0 (
     echo.
-    echo HATA: 'npm install' başarısız oldu. Lütfen internet bağlantınızı kontrol edin.
+    echo HATA: 'npm ci' başarısız oldu. Lütfen internet bağlantınızı kontrol edin.
     pause
     exit /b %errorlevel%
 )
 
 echo.
 echo [2/3] Native Android dosyaları oluşturuluyor (Prebuild)...
-call npx expo prebuild --platform android --no-interactive
+set CI=1
+call npx expo prebuild --platform android --no-install
 if %errorlevel% neq 0 (
     echo.
     echo HATA: 'expo prebuild' başarısız oldu.
